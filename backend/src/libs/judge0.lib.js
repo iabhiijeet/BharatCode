@@ -1,12 +1,14 @@
 import axios from 'axios'
+
+
 export const submitBatch = async(submissions)=>{
   const {data} = await axios.post(`${process.env.JUDGE0_API_URL}/submissions/batch?base64_encoded=false`, {submissions})
   
   return data;
 }
 
-const sleep =(ms)=>{
-  new Promise(resolve=>setTimeout(resolve,ms));
+const sleep = (ms) => {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 export const pollingBatch = async(token)=>{
@@ -35,10 +37,9 @@ export const pollingBatch = async(token)=>{
 
 export const problemId =(language)=>{
   const languageMap = {
-    'C': 50,
-    'CPP': 54,
-    'JAVA': 62,
-    'JAVASCRIPT': 63,
+    "PYTHON":71,
+    "JAVA":62,
+    "JAVASCRIPT":63,
   }
   return languageMap[language.toUpperCase()];
 }

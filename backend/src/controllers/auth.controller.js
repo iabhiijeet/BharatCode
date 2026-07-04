@@ -38,7 +38,7 @@ export const register = async(req,res)=>{
         name,
         email,
         password:hashedPassword,
-        role: UserRole.USER
+        role: UserRole.ADMIN
       }
     })
 
