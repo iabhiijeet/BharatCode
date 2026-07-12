@@ -1,4 +1,4 @@
-# 🇮🇳 BharatCode
+# BharatCode
 
 BharatCode is a modern coding practice platform inspired by LeetCode that helps developers practice Data Structures & Algorithms (DSA). Users can solve coding problems, create custom playlists, organize their practice, and improve their problem-solving skills through a clean, responsive, and intuitive interface.
 
