@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -17,16 +18,28 @@ enum DifficultyLevel{
   HARD
 }
 
+enum SubmissionStatus{
+  PENDING
+  ACCEPTED
+  WRONG_ANSWER
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  INTERNAL_ERROR
+}
+
 model User{
   id String @id @default(uuid())
   name String?
   email String @unique
   image String?
-  role UserRole @default (ADMIN)
+  role UserRole @default (USER)
   password String
   createdAt DateTime @default (now())
   updatedAt DateTime @updatedAt
   problems Problem[]
+  submissions Submission[]
 }
 
 model Problem{
@@ -47,5 +60,26 @@ model Problem{
   updatedAt DateTime @updatedAt
 
   user User @relation(fields:[userId], references:[id], onDelete: Cascade)
+  submissions Submission[]
 }
 
+model Submission{
+  id String @id @default(uuid())
+  userId String
+  problemId String
+  code String
+  languageId Int
+  status SubmissionStatus @default (PENDING)
+  runtime Int?
+  memory Int?
+  testCases Json?
+  errorMessage String?
+  createdAt DateTime @default (now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields:[userId], references:[id], onDelete: Cascade)
+  problem Problem @relation(fields:[problemId], references:[id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([problemId])
+}

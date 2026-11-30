@@ -1,0 +1,72 @@
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 100M
+
+# This image uses isolate 2.2.1, which works on cgroup v2 hosts (Ubuntu 22.04+,
+# WSL2, Docker Desktop). The official judge0/judge0:latest image needs cgroup v1;
+# use that instead on a host booted with systemd.unified_cgroup_hierarchy=0.
+services:
+  judge0-server:
+    image: mrkushalsm/judge0:cgv2
+    privileged: true
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ./judge0.conf:/judge0.conf:ro
+      - ./judge0.conf:/api/config/judge0.conf:ro
+    ports:
+      - "2358:2358"
+    env_file: ./judge0.conf
+    <<: *default-logging
+    restart: unless-stopped
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  judge0-worker:
+    image: mrkushalsm/judge0:cgv2
+    command: ["./scripts/workers"]
+    privileged: true
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      - ./judge0.conf:/judge0.conf:ro
+      - ./judge0.conf:/api/config/judge0.conf:ro
+    env_file: ./judge0.conf
+    <<: *default-logging
+    restart: unless-stopped
+    depends_on:
+      judge0-db:
+        condition: service_healthy
+      judge0-redis:
+        condition: service_healthy
+
+  judge0-db:
+    image: postgres:16.2
+    env_file: ./judge0.conf
+    volumes:
+      - judge0-data:/var/lib/postgresql/data
+    <<: *default-logging
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U judge0 -d judge0"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  judge0-redis:
+    image: redis:7.2.4
+    command: ["bash", "-c", 'docker-entrypoint.sh --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    env_file: ./judge0.conf
+    <<: *default-logging
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  judge0-data:

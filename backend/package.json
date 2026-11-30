@@ -15,7 +15,13 @@
   "type": "module",
   "main": "./src/index.js",
   "scripts": {
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate deploy"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.2.0",
